@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <title>X Media Plucker</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <img class="brand-icon" src="../../icons/icon32.png" alt="" />
+        <div class="brand-text">
+          <strong data-i18n="app.name">X Media Plucker</strong>
+          <span data-i18n="app.subtitle">图片视频批量下载器</span>
+        </div>
+      </div>
+      <button id="themeToggle" class="icon-btn" type="button" title="Theme"></button>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab is-active" type="button" data-tab="page" data-i18n="tab.page">页面</button>
+      <button class="tab" type="button" data-tab="link" data-i18n="tab.link">链接</button>
+      <button class="tab" type="button" data-tab="queue" data-i18n="tab.queue">队列</button>
+      <button class="tab" type="button" data-tab="history" data-i18n="tab.history">历史</button>
+      <button class="tab" type="button" data-tab="settings" data-i18n="tab.settings">设置</button>
+    </nav>
+
+    <main>
+      <!-- 页面 -->
+      <section class="panel is-active" id="panel-page">
+        <div class="toolbar">
+          <button id="scanBtn" class="btn btn-primary" type="button" data-i18n="page.scan">扫描当前页面</button>
+          <span class="hint" id="pageHint" data-i18n="page.hint"></span>
+        </div>
+        <div class="chips" id="pageFilters">
+          <button class="chip is-active" type="button" data-filter="all" data-i18n="page.filterAll">全部</button>
+          <button class="chip" type="button" data-filter="photo" data-i18n="page.filterPhoto">图片</button>
+          <button class="chip" type="button" data-filter="video" data-i18n="page.filterVideo">视频</button>
+        </div>
+        <div class="list" id="pageList"></div>
+        <footer class="panel-footer">
+          <label class="check-inline">
+            <input type="checkbox" id="pageSelectAll" />
+            <span data-i18n="page.selectAll">全选</span>
+          </label>
+          <span class="sel-count" id="pageSelCount"></span>
+          <button id="pageDownload" class="btn btn-primary" type="button" disabled></button>
+        </footer>
+      </section>
+
+      <!-- 链接 -->
+      <section class="panel" id="panel-link">
+        <p class="hint block" data-i18n="link.hint">粘贴推文链接批量下载，无需打开页面</p>
+        <textarea id="linkInput" rows="4" data-i18n-ph="link.placeholder"></textarea>
+        <div class="toolbar">
+          <button id="parseBtn" class="btn btn-primary" type="button" data-i18n="link.parse">解析</button>
+          <span class="hint" id="linkStatus"></span>
+        </div>
+        <div class="list" id="linkList"></div>
+        <footer class="panel-footer">
+          <label class="check-inline">
+            <input type="checkbox" id="linkSelectAll" />
+            <span data-i18n="page.selectAll">全选</span>
+          </label>
+          <span class="sel-count" id="linkSelCount"></span>
+          <button id="linkDownload" class="btn btn-primary" type="button" disabled></button>
+        </footer>
+      </section>
+
+      <!-- 队列 -->
+      <section class="panel" id="panel-queue">
+        <div class="toolbar wrap">
+          <span class="hint" id="queueSummary"></span>
+        </div>
+        <div class="toolbar wrap">
+          <button id="pauseAll" class="btn btn-ghost" type="button" data-i18n="queue.pauseAll">暂停全部</button>
+          <button id="resumeAll" class="btn btn-ghost" type="button" data-i18n="queue.resumeAll">继续全部</button>
+          <button id="retryFailed" class="btn btn-ghost" type="button" data-i18n="queue.retryFailed">重试失败</button>
+          <button id="clearDone" class="btn btn-ghost" type="button" data-i18n="queue.clearDone">清除已完成</button>
+        </div>
+        <div class="list" id="queueList"></div>
+      </section>
+
+      <!-- 历史 -->
+      <section class="panel" id="panel-history">
+        <input id="historySearch" class="search-input" type="search" data-i18n-ph="history.search" />
+        <div class="chips" id="historyFilters">
+          <button class="chip is-active" type="button" data-filter="all" data-i18n="history.kindAll">全部</button>
+          <button class="chip" type="button" data-filter="photo" data-i18n="history.kindPhoto">图片</button>
+          <button class="chip" type="button" data-filter="video" data-i18n="history.kindVideo">视频</button>
+        </div>
+        <div class="list" id="historyList"></div>
+        <footer class="panel-footer">
+          <button id="exportJson" class="btn btn-ghost" type="button" data-i18n="history.exportJson">导出 JSON</button>
+          <button id="exportCsv" class="btn btn-ghost" type="button" data-i18n="history.exportCsv">导出 CSV</button>
+          <button id="clearHistoryBtn" class="btn btn-danger" type="button" data-i18n="history.clear">清空历史</button>
+        </footer>
+      </section>
+
+      <!-- 设置 -->
+      <section class="panel" id="panel-settings">
+        <h3 data-i18n="settings.naming">文件命名</h3>
+        <label class="field">
+          <span data-i18n="settings.filename">文件名模板</span>
+          <input id="setFilename" type="text" spellcheck="false" />
+        </label>
+        <label class="field">
+          <span data-i18n="settings.folder">子文件夹模板</span>
+          <input id="setFolder" type="text" spellcheck="false" />
+        </label>
+        <p class="hint block" data-i18n="settings.vars"></p>
+        <div class="chips" id="varChips">
+          <button class="chip" type="button" data-var="{author}">{author}</button>
+          <button class="chip" type="button" data-var="{date}">{date}</button>
+          <button class="chip" type="button" data-var="{tweetId}">{tweetId}</button>
+          <button class="chip" type="button" data-var="{index}">{index}</button>
+          <button class="chip" type="button" data-var="{type}">{type}</button>
+          <button class="chip" type="button" data-var="{text}">{text}</button>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            <span data-i18n="settings.dateFormat">日期格式</span>
+            <select id="setDateFormat">
+              <option value="YYYY-MM-DD">2026-12-23</option>
+              <option value="YYYYMMDD">20261223</option>
+              <option value="YYYY-MM-DD_HHmm">2026-12-23_1530</option>
+            </select>
+          </label>
+          <label class="field">
+            <span data-i18n="settings.prefix">文件名前缀</span>
+            <input id="setPrefix" type="text" spellcheck="false" />
+          </label>
+        </div>
+        <label class="field">
+          <span data-i18n="settings.suffix">文件名后缀</span>
+          <input id="setSuffix" type="text" spellcheck="false" />
+        </label>
+
+        <h3 data-i18n="settings.behavior">下载行为</h3>
+        <div class="grid-2">
+          <label class="field">
+            <span data-i18n="settings.conflict">同名文件</span>
+            <select id="setConflict">
+              <option value="uniquify" data-i18n="settings.uniquify">自动重命名</option>
+              <option value="overwrite" data-i18n="settings.overwrite">直接覆盖</option>
+            </select>
+          </label>
+          <label class="field">
+            <span data-i18n="settings.concurrency">同时下载数量</span>
+            <input id="setConcurrency" type="number" min="1" max="8" step="1" />
+          </label>
+        </div>
+        <label class="field">
+          <span data-i18n="settings.quality">视频画质</span>
+          <select id="setQuality">
+            <option value="best" data-i18n="settings.qualityBest">最高可用（直链 mp4）</option>
+            <option value="small" data-i18n="settings.qualitySmall">较小体积</option>
+          </select>
+        </label>
+        <label class="switch-row">
+          <span data-i18n="settings.dedupe">跳过已下载过的媒体</span>
+          <input id="setDedupe" type="checkbox" class="switch" />
+        </label>
+
+        <h3 data-i18n="settings.appearance">外观与语言</h3>
+        <div class="grid-2">
+          <label class="field">
+            <span data-i18n="settings.theme">主题</span>
+            <select id="setTheme">
+              <option value="system" data-i18n="settings.themeSystem">跟随系统</option>
+              <option value="light" data-i18n="settings.themeLight">浅色</option>
+              <option value="dark" data-i18n="settings.themeDark">深色</option>
+            </select>
+          </label>
+          <label class="field">
+            <span data-i18n="settings.lang">语言</span>
+            <select id="setLang">
+              <option value="zh">简体中文</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+        </div>
+
+        <h3 data-i18n="settings.data">本地数据</h3>
+        <p class="hint block" id="storageUsage"></p>
+        <div class="chips">
+          <button id="exportSettings" class="btn btn-ghost" type="button" data-i18n="settings.exportSettings">导出设置</button>
+          <button id="importSettings" class="btn btn-ghost" type="button" data-i18n="settings.importSettings">导入设置</button>
+          <button id="clearHistory2" class="btn btn-danger" type="button" data-i18n="settings.clearHistory">清空历史记录</button>
+          <input id="importFile" type="file" accept="application/json" hidden />
+        </div>
+        <p class="hint block" data-i18n="settings.privacy"></p>
+      </section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

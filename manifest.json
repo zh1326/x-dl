@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "X Media Plucker - X(推特)图片视频批量下载器",
+  "short_name": "X Media Plucker",
+  "version": "1.0.0",
+  "description": "从 X(Twitter) 批量收集、预览、下载图片与视频，自定义文件名与目录，自动去重，全部数据保存在本地。",
+  "minimum_chrome_version": "109",
+  "permissions": ["downloads", "storage", "scripting", "tabs", "contextMenus"],
+  "host_permissions": [
+    "https://x.com/*",
+    "https://twitter.com/*",
+    "https://pbs.twimg.com/*",
+    "https://video.twimg.com/*",
+    "https://cdn.syndication.twimg.com/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "X Media Plucker",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://x.com/*", "https://twitter.com/*"],
+      "js": ["src/content/content.js"],
+      "css": ["src/content/content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
